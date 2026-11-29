@@ -824,23 +824,41 @@
   border-radius: 9999px;
   background: var(--t-border);
 }
-.tool-detail {
-  position: relative;
-  overflow: hidden;
-  background: var(--t-soft);
-  border-radius: var(--t-radius-sm);
-  box-shadow: inset 0 0 0 1px var(--t-border);
+/* a whole screen of the app in its window; the spot rings the part a step talks about */
+.tool-shot {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s;
 }
-.tool-window .tool-detail {
-  border-radius: 0;
-  box-shadow: none;
+.tool-grid-cell:hover .tool-shot {
+  transform: translateY(-3px);
 }
-.tool-detail-img {
-  transform: scale(var(--zoom, 1));
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+.tool-spot {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 9999px;
+  border: 2px solid var(--t-accent);
+  background: color-mix(in oklab, var(--t-accent) 14%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--t-accent) 18%, transparent);
+  pointer-events: none;
 }
-.tool-grid-cell:hover .tool-detail-img {
-  transform: scale(calc(var(--zoom, 1) * 1.04));
+.tool-spot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--t-accent);
+  animation: tool-spot 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes tool-spot {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.3);
+    opacity: 0;
+  }
 }
 
 /* sections */
@@ -1220,9 +1238,12 @@
 @media (prefers-reduced-motion: reduce) {
   .tool-store,
   .tool-store:hover,
-  .tool-detail-img {
-    transform: none;
+  .tool-shot {
     transition: none;
+  }
+  .tool-spot::after {
+    animation: none;
+    opacity: 0;
   }
   .tool-float,
   .tool-live,

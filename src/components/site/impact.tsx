@@ -40,7 +40,7 @@ export function Impact() {
   return (
     <section id="impact" className="scroll-mt-20 pb-20 pt-4 sm:pb-28">
       <div className="container-x">
-        <SectionRule className="mb-14 sm:mb-20" />
+        <SectionRule className="mb-14 sm:mb-20" waterfall />
         <Reveal>
           <SectionHeader
             index="04"
@@ -64,7 +64,16 @@ export function Impact() {
               const project = projectBySlug(c.slug);
               if (!project) return null;
               return (
-                <div key={c.slug} className={cn("flex flex-col border-b border-r border-rule p-7 sm:p-8", toneTint[c.tone])}>
+                // the whole column opens the case study
+                <Link
+                  key={c.slug}
+                  href={`/work/${c.slug}`}
+                  aria-label={`${project.name}: read the case study`}
+                  className={cn(
+                    "group flex flex-col border-b border-r border-rule p-7 outline-none transition-[filter] duration-300 hover:brightness-[0.97] focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50 sm:p-8 dark:hover:brightness-110",
+                    toneTint[c.tone]
+                  )}
+                >
                   <div className="flex items-start gap-3">
                     <ShapeBadge top={c.badge[0]} bottom={c.badge[1]} />
                     <div>
@@ -84,14 +93,11 @@ export function Impact() {
                       </li>
                     ))}
                   </ul>
-                  <Link
-                    href={`/work/${c.slug}`}
-                    className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-medium transition-colors hover:text-ink-blue"
-                  >
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-medium transition-colors group-hover:text-ink-blue">
                     Read the case study
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </div>
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
               );
             })}
           </div>

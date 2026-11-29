@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, Github } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
-import { HeroShot, LayerStack, LogMoment, PrivacyMap, PromptMoment, ScreenTabs, ShotDetail, StepsScroller, WhyLists } from "@/components/site/tool-motion";
+import { HeroShot, LayerStack, LogMoment, PrivacyMap, PromptMoment, ScreenTabs, AppShot, StepsScroller, WhyLists } from "@/components/site/tool-motion";
 import type { Project, Tool } from "@/content/projects";
 import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
@@ -165,7 +165,7 @@ export function ToolPage({ project }: { project: Project & { tool: Tool } }) {
                   <p className="text-lg font-semibold tracking-[-0.02em]">{f.title}</p>
                   <p className="mt-2 leading-relaxed text-[var(--t-muted)]">{f.body}</p>
                 </div>
-                {f.shot ? <ShotDetail shot={f.shot} alt={`${project.name}: ${f.title}`} sizes="(max-width: 1024px) 90vw, 480px" className={cn("mt-6 aspect-[16/10] lg:mt-0", !f.wide && "lg:mt-6")} /> : null}
+                {f.shot ? <AppShot shot={f.shot} alt={`${project.name}: ${f.title}`} sizes="(max-width: 1024px) 90vw, 560px" className={cn("mt-6", f.wide && "lg:mt-0")} /> : null}
                 {f.visual === "log" ? (
                   <div className="mt-6 lg:mt-0">
                     <LogMoment />

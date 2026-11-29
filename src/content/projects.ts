@@ -86,7 +86,8 @@ export type Tool = {
 
 export type ToolCallout = { label: string; tone: "accent" | "green" | "amber" };
 /** a detail of a screenshot: the point to centre (CSS object-position) and how far to zoom in */
-export type ToolShot = { src: string; focus: string; zoom: number };
+/** A whole screenshot of the app; `spot` ("x% y%") rings the part a step talks about. */
+export type ToolShot = { src: string; spot?: string };
 export type ToolVisual = { kind: "shot"; shot: ToolShot } | { kind: "approval" } | { kind: "pull-request" };
 
 export const projects: Project[] = [
@@ -167,12 +168,12 @@ export const projects: Project[] = [
         {
           title: "Write the issue",
           body: "Plan it on the board or in a cycle. The decisions you keep in Brain OS travel with it.",
-          visual: { kind: "shot", shot: { src: "/images/projects/taskforce/v2/board.webp", focus: "35% 30%", zoom: 1.35 } },
+          visual: { kind: "shot", shot: { src: "/images/projects/taskforce/v2/board.webp", spot: "91% 13%" } },
         },
         {
           title: "Assign it to an agent",
           body: "Pick Claude Code or GitHub Copilot in the assignee menu, the way you assign a teammate.",
-          visual: { kind: "shot", shot: { src: "/images/projects/taskforce/v2/delegate.webp", focus: "88% 22%", zoom: 1.7 } },
+          visual: { kind: "shot", shot: { src: "/images/projects/taskforce/v2/delegate.webp", spot: "87% 29%" } },
         },
         {
           title: "Answer when it asks",
@@ -190,23 +191,23 @@ export const projects: Project[] = [
           title: "Plan the work",
           body: "Board, list, backlog, cycles and roadmap over one set of issues, with subtasks, relations, checklists, story points and time tracking.",
           wide: true,
-          shot: { src: "/images/projects/taskforce/v2/board.webp", focus: "40% 35%", zoom: 1.5 },
+          shot: { src: "/images/projects/taskforce/v2/board.webp" },
         },
         {
           title: "Keep the project's memory",
           body: "Brain OS holds specs, decisions and notes as linked Markdown pages with wikilinks and tags.",
-          shot: { src: "/images/projects/taskforce/v2/brain-os.webp", focus: "18% 45%", zoom: 1.9 },
+          shot: { src: "/images/projects/taskforce/v2/brain-os.webp" },
         },
         {
           title: "Delegate to coding agents",
           body: "Claude Code runs on your computer with your own installation and account; TaskForce never sees your Claude credentials.",
-          shot: { src: "/images/projects/taskforce/v2/delegate.webp", focus: "88% 22%", zoom: 1.9 },
+          shot: { src: "/images/projects/taskforce/v2/delegate.webp" },
         },
         {
           title: "Connect your tools",
           body: "GitHub, Slack and Plane built in, any other tool through its MCP server: 25 official servers listed, with one-click OAuth or a token.",
           wide: true,
-          shot: { src: "/images/projects/taskforce/v2/integrations.webp", focus: "50% 40%", zoom: 1.25 },
+          shot: { src: "/images/projects/taskforce/v2/integrations.webp" },
         },
         {
           title: "Every step in plain sight",
@@ -319,22 +320,22 @@ export const projects: Project[] = [
         {
           title: "Capture",
           body: "Paste a text, a link, a file or an e-mail: the opportunity is in, in seconds.",
-          visual: { kind: "shot", shot: { src: "/images/projects/career-os/home.webp", focus: "62% 28%", zoom: 1.5 } },
+          visual: { kind: "shot", shot: { src: "/images/projects/career-os/home.webp", spot: "58% 37%" } },
         },
         {
           title: "Let Claude read it",
           body: "The assistant fills in the role, the dates and the contacts, and reads the offer against your profile. It never invents what isn't there.",
-          visual: { kind: "shot", shot: { src: "/images/projects/career-os/analysis.webp", focus: "55% 25%", zoom: 1.45 } },
+          visual: { kind: "shot", shot: { src: "/images/projects/career-os/analysis.webp", spot: "44% 28%" } },
         },
         {
           title: "Check it",
           body: "You review and correct the record before it counts.",
-          visual: { kind: "shot", shot: { src: "/images/projects/career-os/application.webp", focus: "55% 20%", zoom: 1.4 } },
+          visual: { kind: "shot", shot: { src: "/images/projects/career-os/application.webp", spot: "92% 16%" } },
         },
         {
           title: "Follow it through",
           body: "Stages, computed follow-ups, interviews, the exact documents sent, deadlines and statistics, up to the decision.",
-          visual: { kind: "shot", shot: { src: "/images/projects/career-os/today.webp", focus: "40% 30%", zoom: 1.45 } },
+          visual: { kind: "shot", shot: { src: "/images/projects/career-os/today.webp", spot: "22% 50%" } },
         },
       ],
       features: [
@@ -342,23 +343,23 @@ export const projects: Project[] = [
           title: "Track your applications",
           body: "A board by stage, with dates and follow-ups computed for you. Jobs, internships, VIE, master's programmes, training and PhDs, each with its own stages.",
           wide: true,
-          shot: { src: "/images/projects/career-os/board.webp", focus: "40% 30%", zoom: 1.5 },
+          shot: { src: "/images/projects/career-os/board.webp" },
         },
         {
           title: "Know what to do today",
           body: "What to follow up, what to prepare and which dates are coming, on one page.",
-          shot: { src: "/images/projects/career-os/today.webp", focus: "30% 35%", zoom: 1.9 },
+          shot: { src: "/images/projects/career-os/today.webp" },
         },
         {
           title: "Keep everything in order",
           body: "A CV editor for several versions exported to PDF, and the exact version sent with each application.",
-          shot: { src: "/images/projects/career-os/cv-editor.webp", focus: "55% 30%", zoom: 1.7 },
+          shot: { src: "/images/projects/career-os/cv-editor.webp" },
         },
         {
           title: "Prepare the move",
           body: "Compare places to live by rent, charges, lease and commute, see them on a map, and follow the steps to move abroad with the official links.",
           wide: true,
-          shot: { src: "/images/projects/career-os/move-map.webp", focus: "60% 60%", zoom: 1.35 },
+          shot: { src: "/images/projects/career-os/move-map.webp" },
         },
         {
           title: "An assistant that prepares",

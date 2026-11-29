@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PMMark } from "@/components/site/logo";
+import { Meadow } from "@/components/fx/meadow";
 import { featuredProjects } from "@/content/projects";
 import { navigation, site } from "@/content/site";
 
@@ -29,8 +30,10 @@ function Column({ title, links }: { title: string; links: { href: string; label:
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="border-t border-rule bg-paper-soft">
-      <div className="container-wide py-16">
+    <footer className="relative overflow-hidden border-t border-rule bg-paper-soft">
+      {/* a pixel meadow along the bottom, fireflies drifting over it */}
+      <Meadow className="absolute inset-x-0 bottom-0" />
+      <div className="container-wide relative pb-40 pt-16">
         <PMMark className="h-8" />
         <div className="mt-12 grid grid-cols-2 gap-10 sm:grid-cols-3">
           <Column title="Work" links={featuredProjects.map((p) => ({ href: `/work/${p.slug}`, label: p.name.split(" - ")[0] }))} />

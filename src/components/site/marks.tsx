@@ -1,3 +1,4 @@
+import { Waterfall } from "@/components/fx/waterfall";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,12 +16,16 @@ export function PlusMark({ className }: { className?: string }) {
   );
 }
 
-/** Section separator: a hairline across the container, with a plus mark at each end. */
-export function SectionRule({ className }: { className?: string }) {
+/**
+ * Section separator: a hairline across the container, with a plus mark at each end. `waterfall`
+ * pours a small pixel waterfall over it, in the empty space right of the section title (desktop).
+ */
+export function SectionRule({ className, waterfall = false }: { className?: string; waterfall?: boolean }) {
   return (
     <div aria-hidden="true" className={cn("relative h-px bg-rule", className)}>
       <PlusMark className="-left-[5px] -top-[5px]" />
       <PlusMark className="-right-[5px] -top-[5px]" />
+      {waterfall ? <Waterfall className="right-[7%] hidden lg:block" /> : null}
     </div>
   );
 }
