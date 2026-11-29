@@ -9,19 +9,25 @@ import { cn } from "@/lib/utils";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/* ---------- a detail of a screenshot: zoomed on one point of the app ---------- */
+/* ---------- a screenshot of the app, always whole, in its window ---------- */
 
-export function ShotDetail({ shot, alt, sizes, className }: { shot: ToolShot; alt: string; sizes: string; className?: string }) {
+/**
+ * The whole screen (never cropped: the screenshots are 16:10 like the frame), in a window with its
+ * title bar. `shot.spot` rings the part of the screen a step talks about, with a slow pulse.
+ */
+export function AppShot({ shot, alt, sizes, className }: { shot: ToolShot; alt: string; sizes: string; className?: string }) {
+  const [x, y] = shot.spot?.split(" ") ?? [];
   return (
-    <div className={cn("tool-detail", className)}>
-      <Image
-        src={shot.src}
-        alt={alt}
-        fill
-        sizes={sizes}
-        className="tool-detail-img object-cover"
-        style={{ objectPosition: shot.focus, transformOrigin: shot.focus, ["--zoom" as string]: shot.zoom }}
-      />
+    <div className={cn("tool-window tool-shot", className)}>
+      <div className="tool-window-bar" aria-hidden>
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="relative aspect-[16/10]">
+        <Image src={shot.src} alt={alt} fill sizes={sizes} className="object-contain" />
+        {x && y ? <span aria-hidden className="tool-spot" style={{ left: x, top: y }} /> : null}
+      </div>
     </div>
   );
 }
@@ -131,16 +137,7 @@ function PullRequestMoment() {
 function StepVisual({ visual, alt }: { visual: ToolVisual; alt: string }) {
   if (visual.kind === "approval") return <ApprovalMoment />;
   if (visual.kind === "pull-request") return <PullRequestMoment />;
-  return (
-    <div className="tool-window">
-      <div className="tool-window-bar" aria-hidden>
-        <span />
-        <span />
-        <span />
-      </div>
-      <ShotDetail shot={visual.shot} alt={alt} sizes="(max-width: 1024px) 92vw, 600px" className="aspect-[16/11]" />
-    </div>
-  );
+  return <AppShot shot={visual.shot} alt={alt} sizes="(max-width: 1024px) 92vw, 640px" />;
 }
 
 export function StepsScroller({ steps, name }: { steps: { title: string; body: string; visual: ToolVisual }[]; name: string }) {

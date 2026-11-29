@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { SHAPE, shade } from "@/components/intro/look";
-import { Box, Cloud, Cyl, Panel, Solid, useLook, useWorld, type V3 } from "@/components/intro/kit";
+import { Box, Cloud, Cyl, DIR, Panel, RIGHT, Solid, UP, useLook, useWorld, type V3 } from "@/components/intro/kit";
+import { clearFrame, composite, createFrame, painterFor } from "@/lib/pixelfx/core/index.js";
+import { drawLaunch } from "@/lib/pixelfx/fx/launch.js";
 import { Flag } from "@/components/intro/props";
 import { END, SLICE, STEPS, between, smooth, stepStart } from "@/components/intro/timeline";
 
@@ -542,26 +544,86 @@ function MissionControl() {
   );
 }
 
+// the launch in pixel art (pixelfx): a canvas on a plane facing the camera, through the rocket's axis
+const PPU = 4; // art pixels per world unit
+const FX_W = 176;
+const FX_H = 420;
+const FX_OX = FX_W / 2; // the pad's centre, in art pixels
+const FX_OY = FX_H - 44;
+const FPS = 30;
+// the smoke, dark to bright: grey-white on the paper world, slate in the night one
+const SMOKE = {
+  light: ["#8f8b84", "#a6a39c", "#bcb9b2", "#d0cec8", "#e3e1dc", "#f2f1ee", "#ffffff"],
+  dark: ["#232a44", "#2c3452", "#363f60", "#424c70", "#525d84", "#67729b", "#8590b6"],
+} as const;
+
+/**
+ * The fire and smoke of the launch: drawn by pixelfx into a texture 30 times a second while the
+ * engines run. `state()` gives the engines' power (0..1), how far the pad smoke has rolled out
+ * (0..1) and the rocket's height above the pad.
+ */
+function LaunchFx({ state }: { state: () => { power: number; billow: number; lift: number } }) {
+  const { theme } = useWorld();
+  const fx = useMemo(() => {
+    const frame = createFrame(FX_W, FX_H);
+    const img = new ImageData(FX_W, FX_H);
+    const canvas = document.createElement("canvas");
+    canvas.width = FX_W;
+    canvas.height = FX_H;
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.magFilter = THREE.NearestFilter;
+    texture.minFilter = THREE.NearestFilter;
+    texture.generateMipmaps = false;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    // the plane faces the camera; the pad's centre sits on art pixel (FX_OX, FX_OY)
+    const quaternion = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(RIGHT, UP, DIR));
+    const at = new THREE.Vector3(...PAD).addScaledVector(RIGHT, (FX_W / 2 - FX_OX) / PPU).addScaledVector(UP, (FX_OY - FX_H / 2) / PPU);
+    return { frame, img, ctx: canvas.getContext("2d"), texture, quaternion, at, trail: [] as number[], acc: 0 };
+  }, []);
+  const mesh = useRef<THREE.Mesh>(null);
+  useEffect(() => () => fx.texture.dispose(), [fx]);
+
+  useFrame(({ clock }, dt) => {
+    const { power, billow, lift } = state();
+    const on = power > 0 || billow > 0;
+    if (mesh.current) mesh.current.visible = on;
+    if (!on) {
+      fx.trail.length = 0;
+      return;
+    }
+    fx.acc += dt;
+    if (fx.acc < 1 / FPS) return;
+    fx.acc = 0;
+    // the nozzle's height over the pad, one sample per painted frame: the trail is where it has been
+    fx.trail.unshift(-(lift + 0.05) * UP.y * PPU);
+    if (fx.trail.length > FPS * 3) fx.trail.length = FPS * 3;
+    const nozzle = (age: number): [number, number] => [0, fx.trail[Math.min(fx.trail.length - 1, Math.round(age * FPS))]];
+    clearFrame(fx.frame);
+    const painter = painterFor(fx.frame).place(FX_OX, FX_OY, false, 0);
+    painter.fade = 1;
+    painter.lightK = 1;
+    drawLaunch(painter, clock.getElapsedTime(), { power, billow, nozzle, smoke: SMOKE[theme], size: 1.35, seed: 3 });
+    composite(fx.frame, fx.img.data, null);
+    fx.ctx?.putImageData(fx.img, 0, 0);
+    fx.texture.needsUpdate = true;
+  });
+
+  return (
+    <mesh ref={mesh} position={fx.at} quaternion={fx.quaternion} renderOrder={10} visible={false}>
+      <planeGeometry args={[FX_W / PPU, FX_H / PPU]} />
+      <meshBasicMaterial map={fx.texture} transparent depthTest={false} depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
 export function LaunchSite() {
   const { s, progress } = useWorld();
   const rocket = useRef<THREE.Group>(null);
-  const flames = useRef<THREE.Group>(null);
-  const contrail = useRef<THREE.Mesh>(null);
-  const burst = useRef<(THREE.Group | null)[]>([]);
   const lift = useRef(0);
+  const engines = useRef({ power: 0, billow: 0, lift: 0 });
   const fin = useFin();
   const nose = useNose(R, 7);
   const bell = useMemo(() => new THREE.CylinderGeometry(1.0, 1.6, 1.3, 28, 1, true), []);
-  const flameGeos = useMemo(() => ({ outer: new THREE.ConeGeometry(1.5, 5.5, 24), inner: new THREE.ConeGeometry(0.8, 3.2, 20) }), []);
-  const flameOuter = useLook({ top: SHAPE.yellow, mode: "flat" });
-  const flameInner = useLook({ top: "#fff6d6", mode: "flat" });
-  const burstSpots = useMemo(
-    () => Array.from({ length: 5 }, (_, k) => {
-      const a = (k / 5) * Math.PI * 2 + 0.4;
-      return [PAD[0] + Math.cos(a) * 5.6, 2.4, PAD[2] + Math.sin(a) * 5.6] as V3;
-    }),
-    []
-  );
   useFrame(({ clock }, dt) => {
     const p = progress.get();
     const loc = between(p, stepStart(LAUNCH), END);
@@ -572,22 +634,9 @@ export function LaunchSite() {
     // engines on: the rocket shakes on the pad for a moment, then climbs
     const shake = loc > 0.16 && lift.current < 2 ? 0.09 * smooth(between(loc, 0.16, 0.24)) : 0;
     if (rocket.current) rocket.current.position.set(PAD[0] + Math.sin(time * 41) * shake, PAD[1] + lift.current, PAD[2] + Math.cos(time * 37) * shake);
-    if (flames.current) {
-      flames.current.visible = loc > 0.17;
-      flames.current.scale.set(1 + 0.08 * Math.sin(time * 23), 0.9 + 0.25 * Math.abs(Math.sin(time * 31)), 1 + 0.08 * Math.cos(time * 19));
-    }
-    if (contrail.current) {
-      contrail.current.visible = lift.current > 0.5;
-      contrail.current.scale.y = Math.max(0.01, lift.current);
-      contrail.current.position.y = PAD[1] + lift.current / 2;
-    }
-    const grow = smooth(between(loc, 0.18, 0.5));
-    burst.current.forEach((g, k) => {
-      if (!g) return;
-      g.scale.setScalar(0.35 + grow * (1.5 + 0.25 * Math.sin(k * 2.1)) + 0.05 * Math.sin(time * 1.3 + k));
-      const out = 1 + grow * 0.45;
-      g.position.set(PAD[0] + (burstSpots[k][0] - PAD[0]) * out, burstSpots[k][1] + grow * 0.6, PAD[2] + (burstSpots[k][2] - PAD[2]) * out);
-    });
+    engines.current.power = smooth(between(loc, 0.16, 0.24));
+    engines.current.billow = smooth(between(loc, 0.16, 0.5));
+    engines.current.lift = lift.current;
   });
   return (
     <group>
@@ -610,20 +659,9 @@ export function LaunchSite() {
         <Porthole y={8.4} r={1.3} />
         <Porthole y={5.4} r={0.75} />
         <Solid geometry={nose} look={{ top: SHAPE.red, wall: SHAPE.red }} rim={false} position={[0, 14.6, 0]} />
-        <group ref={flames} position={[0, -0.2, 0]} visible={false}>
-          <mesh geometry={flameGeos.outer} material={flameOuter} position={[0, -2.6, 0]} rotation={[Math.PI, 0, 0]} />
-          <mesh geometry={flameGeos.inner} material={flameInner} position={[0, -1.5, 0]} rotation={[Math.PI, 0, 0]} />
-        </group>
       </group>
-      <mesh ref={contrail} position={PAD} visible={false} renderOrder={2}>
-        <cylinderGeometry args={[0.9, 1.7, 1, 24, 1, true]} />
-        <meshBasicMaterial color={s.glow} transparent opacity={0.3} depthWrite={false} />
-      </mesh>
-      {burstSpots.map((p, k) => (
-        <group key={k} ref={(g) => { burst.current[k] = g; }} position={p} scale={0.35}>
-          <Cloud />
-        </group>
-      ))}
+      {/* the flame, the pad smoke and the trail, in pixel art */}
+      <LaunchFx state={() => engines.current} />
     </group>
   );
 }

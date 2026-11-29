@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { IconCover } from "@/components/site/icon-cover";
 import { Shape, toneFill, toneShape, toneStrong, toneTint } from "@/components/site/shapes";
 import type { Project } from "@/content/projects";
+import { imageSize } from "@/lib/image-size";
 import { cn } from "@/lib/utils";
 
 export const kindLabel: Record<Project["kind"], string> = {
@@ -15,11 +16,14 @@ export const kindLabel: Record<Project["kind"], string> = {
 
 /**
  * One uniform card for every project (his rule: identical tiles across groups). DA v3.1: a square
- * pastel panel in the project's tone holding the product as a window, with a numbered label.
+ * pastel panel in the project's tone holding the product as a window, with a numbered label. The
+ * window takes the screenshot's own proportions, so the screen is always shown whole.
  */
 export function ProjectCard({ project, index, className }: { project: Project; index?: number; className?: string }) {
   const cover = project.cover ?? project.images?.[0];
   const strong = toneStrong(project.tone);
+  const size = cover ? imageSize(cover) : null;
+  const ratio = size ? size[0] / size[1] : 16 / 10;
 
   return (
     <Link
@@ -29,17 +33,17 @@ export function ProjectCard({ project, index, className }: { project: Project; i
     >
       <div className={cn("relative aspect-[16/11] overflow-hidden", toneTint[project.tone])}>
         {/* two small round shapes in the panel's corner (round details on a square layout) */}
-        <span aria-hidden className="absolute left-5 top-5 flex items-center gap-1">
-          <Shape kind="circle" className={cn("size-3.5", toneShape[strong])} />
-          <Shape kind="dee" className={cn("size-3.5 opacity-60", toneShape[strong])} />
+        <span aria-hidden className="absolute left-4 top-3 flex items-center gap-1 sm:left-5 sm:top-5">
+          <Shape kind="circle" className={cn("size-3 sm:size-3.5", toneShape[strong])} />
+          <Shape kind="dee" className={cn("size-3 opacity-60 sm:size-3.5", toneShape[strong])} />
         </span>
         {index !== undefined ? (
-          <span className={cn("absolute right-5 top-4 font-mono text-[11px] tracking-[0.1em]", toneShape[strong])}>
+          <span className={cn("absolute right-4 top-2.5 font-mono text-[11px] tracking-[0.1em] sm:right-5 sm:top-4", toneShape[strong])}>
             {String(index).padStart(2, "0")}
           </span>
         ) : null}
-        {/* the product window, bleeding off the bottom-right */}
-        <div className="absolute bottom-[-10%] left-[10%] right-[-8%] top-[16%] overflow-hidden bg-card shadow-window transition-transform duration-500 ease-out group-hover:-translate-y-1.5">
+        {/* the product window, floating in the panel, the whole screen in view */}
+        <div className="absolute left-[10%] right-[10%] top-[12%] overflow-hidden bg-card shadow-window transition-transform duration-500 ease-out group-hover:-translate-y-1.5">
           {!project.coverBare && cover ? (
             <div className="flex h-6 items-center gap-1.5 border-b bg-paper-soft px-3">
               <span className="size-2 rounded-full bg-shape-red/80" />
@@ -47,14 +51,14 @@ export function ProjectCard({ project, index, className }: { project: Project; i
               <span className="size-2 rounded-full bg-shape-green/80" />
             </div>
           ) : null}
-          <div className="relative h-full w-full">
+          <div className="relative w-full" style={{ aspectRatio: ratio }}>
             {cover ? (
               <Image
                 src={cover}
                 alt=""
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1152px) 50vw, 560px"
-                className="object-cover object-top"
+                sizes="(max-width: 640px) 90vw, (max-width: 1152px) 45vw, 480px"
+                className="object-cover"
               />
             ) : (
               <IconCover project={project} />

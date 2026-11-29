@@ -31,18 +31,31 @@ datelines, the terminal card), both self-hosted via `next/font/google`.
   at 1024px), `hero` (+ `hero-iso`: the pipeline diorama, four square stage tags and, from `sm`,
   badges floating in its sky like clouds: Taskforce and Brain OS link to their case studies, "Next
   up: your project?" to the contact; he found the single card too stuck to the top), `trusted` (ruled grid of
-  organisations: employer or client, plus a link when there is a case study), `work` + `project-card` (square pastel panel + product window, identical for
-  every project), `about` (crop-marked statement card + portrait; every statement is stacked in one
+  organisations: employer or client; a cell with a case study is a link as a whole, tinted blue with
+  an arrow, his call: "les gens voient pas que c'est cliquable"), `work` + `project-card` (square
+  pastel panel + a floating product window, identical for every project; the window takes the
+  screenshot's own ratio, read at build by `src/lib/image-size.ts`, so a screen is never cropped), `about` (crop-marked statement card + portrait; every statement is stacked in one
   grid cell so the card never changes height), `approach` (three-stage pipeline on blueprint paper),
-  `impact` (datasheet led by one big number per column), `skills` (link chips to each official site
+  `impact` (datasheet led by one big number per column, each column a link to its case study), `skills` (link chips to each official site
   + two rotating wheels of tech logos on the page's right edge, desktop only), `experience` (ruled
   log), `contact` (email, LinkedIn, GitHub; **no form**, his call), `footer` (paper, colour logo +
-  Work / Portfolio / Connect columns; no dark band, no "Elsewhere" column). Plus `command-menu` (⌘K) and `theme-toggle` (circular reveal via the View Transitions
+  Work / Portfolio / Connect columns over a pixel meadow with fireflies; no dark band, no
+  "Elsewhere" column). Plus `command-menu` (⌘K) and `theme-toggle` (circular reveal via the View Transitions
   API, instant fallback). DA primitives: `shapes` (round and square shapes + the `Tone` maps:
   `toneShape/Fill/Tint/Ink`, `toneStrong` for pale tones), `logo` (the "PM" monogram made of
-  shapes), `pill` (square tag, round dot, optional index), `marks` (`PlusMark`, `SectionRule`,
-  `CropMarks`), `cta` (square button styles for links). `project-hero` is the case-study hero.
+  shapes), `pill` (square tag, round dot, optional index), `marks` (`PlusMark`, `SectionRule`
+  with an optional pixel `waterfall` pouring over it, used on Work and Impact, `CropMarks`), `cta` (square button styles for links). `project-hero` is the case-study hero.
   `src/components/motion/reveal.tsx` — scroll-reveal helpers (no `filter: blur`).
+  `hash-links.tsx` (mounted in the root layout) handles every in-page anchor: a far section is
+  reached with a jump to one screen before it, then a smooth glide, instead of a smooth scroll
+  through the whole 1000vh intro; arriving on `/#section` from another page lands on it at once.
+- **Pixel effects** (2026-11-29, his idea, from https://patch-gg.github.io/pixelfx/): pixelfx (MIT)
+  is vendored in `src/lib/pixelfx/` (see its README: provenance, the two small changes, why it is
+  left out of ESLint and Sonar), recoloured to the DA per theme. `src/components/fx/`:
+  `pixel-canvas.tsx` (a crisp canvas, 30 fps only while on screen, one still frame under reduced
+  motion), `meadow.tsx` (footer fireflies), `waterfall.tsx` (over a `SectionRule`). The intro's
+  rocket fire, pad smoke and trail are `src/lib/pixelfx/fx/launch.js`, drawn into a texture on a
+  camera-facing plane (`LaunchFx` in `stations.tsx`).
 - `src/components/intro/*` — the **home intro**: `intro.tsx` (a pinned 1000vh section, about 1.4
   screens of scroll per step so the words can be read: the hero text and badges over the 3D world,
   then the steps on the left or a card on phones, a "Skip the tour" link; reduced motion or no
@@ -55,8 +68,11 @@ datelines, the terminal card), both self-hosted via `next/font/google`.
   rocket, tower, countdown, mission control), `props.tsx` (trees, pines, lamps, cars, pond, flag,
   clouds, walkers), `world.tsx` (trail, halos, floor, layout). Steps copy: `src/content/intro.ts`.
   Gotchas: use function transforms (`useTransform(p, v => ...)`) on the pinned scroll progress
-  (range transforms got turned into a native ViewTimeline with the wrong range), and
-  `frustumCulled={false}` on geometry rewritten every frame.
+  (range transforms got turned into a native ViewTimeline with the wrong range),
+  `frustumCulled={false}` on geometry rewritten every frame, and **never animate `height: "auto"`
+  with motion** on the home page: its measuring calls `window.scrollTo`, which cancels a smooth
+  scroll (the nav links stopped one step into the tour); the step list opens with a CSS
+  grid-rows transition instead.
 - `src/content/skills.ts` — every skill has an `href` (official site, or a reference page for a
   concept) and a `logo` (brand SVG in `public/tech/`, from Simple Icons, CC0; the brands belong to
   their owners) or a generic `glyph`. Links were checked on 2026-09-24.
@@ -75,8 +91,10 @@ datelines, the terminal card), both self-hosted via `next/font/google`.
   page in the tool's own design instead of the case study: `src/components/site/tool-page.tsx`
   composes one distinct device per section, never a row of cards (his verdict on v1: "que des
   cartes, ça va pas"; inspiration Relevance AI's section orchestration): the app tilting up under
-  floating callouts, a without / with case, the steps scrolling past a sticky picture (a zoomed
-  screenshot or a small drawn moment), one ruled grid with details of the app, a tabbed look inside,
+  floating callouts, a without / with case, the steps scrolling past a sticky picture (a whole
+  screenshot with a pulsing ring on the part the step is about, or a small drawn moment), one ruled
+  grid with whole screens of the app (`AppShot`: never a zoomed crop, his verdict "les screens sont
+  coupés"), a tabbed look inside,
   a map of where the data lives on the night band, the stack as a staircase of layers with the
   milestones, a closing band; the motion parts are in `tool-motion.tsx` (motion/react, all of
   them still under reduced motion). Themed by `.tool[data-tool="..."]` in globals.css with the tokens of the

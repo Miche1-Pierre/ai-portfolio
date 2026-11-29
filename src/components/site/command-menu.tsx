@@ -32,6 +32,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { site } from "@/content/site";
 import { featuredProjects } from "@/content/projects";
+import { scrollToSection } from "@/components/site/hash-links";
 
 const sections = [
   { id: "work", label: "Work", icon: Layers },
@@ -64,7 +65,7 @@ export function CommandMenu() {
   // On the home page, scroll; on a case-study page the section lives on "/", so navigate there.
   const go = (id: string) => () => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) scrollToSection(el);
     else router.push(`/#${id}`);
   };
   const openUrl = (url: string) => () => window.open(url, "_blank", "noopener,noreferrer");

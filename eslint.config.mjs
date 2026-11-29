@@ -10,6 +10,8 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  // vendored third-party code (pixelfx, MIT), kept as upstream wrote it; our own launch.js is linted
+  { ignores: ["src/lib/pixelfx/core/**", "src/lib/pixelfx/fx/*/**"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useTheme } from "next-themes";
 import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/site/hero";
@@ -52,24 +52,24 @@ function StepList({ active, local }: { active: number; local: MotionValue<number
                 {s.title}
               </span>
             </div>
-            <AnimatePresence initial={false}>
-              {on ? (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden"
-                >
-                  <div className="flex gap-[34px] pb-3 pl-[19.5px] pt-2">
-                    <div className="relative w-px shrink-0 bg-rule">
-                      <motion.span style={{ scaleY: local }} className="absolute inset-0 origin-top bg-foreground" />
-                    </div>
-                    <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">{s.body}</p>
+            {/* opens with a grid-rows transition: a motion `height: "auto"` animation measures the page
+                and calls scrollTo, which cancels a smooth scroll (the nav links stopped one step down) */}
+            <div
+              className={cn(
+                "grid transition-[grid-template-rows,opacity] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+                on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+              )}
+              aria-hidden={!on}
+            >
+              <div className="overflow-hidden">
+                <div className="flex gap-[34px] pb-3 pl-[19.5px] pt-2">
+                  <div className="relative w-px shrink-0 bg-rule">
+                    {on ? <motion.span style={{ scaleY: local }} className="absolute inset-0 origin-top bg-foreground" /> : null}
                   </div>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
+                  <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">{s.body}</p>
+                </div>
+              </div>
+            </div>
           </li>
         );
       })}
