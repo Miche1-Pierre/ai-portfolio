@@ -63,7 +63,8 @@ datelines, the terminal card), both self-hosted via `next/font/google`.
   texture on a camera-facing plane (`LaunchFx` in `stations.tsx`); the pad stops smoking once
   the rocket is up (a per-frame history, `padAt`), so the last puffs drift off. Colours per theme
   live in `src/lib/pixelfx/looks.js`. `scripts/gen-github-pixels.mjs <dir>` (needs ffmpeg) renders
-  the grove and the meadow as looping animated WebP for his GitHub profile README (repo
+  the grove (plants on every line, a waterfall on the right only for the project sections, his
+  call) and the meadow as looping animated WebP for his GitHub profile README (repo
   Miche1-Pierre/Miche1-Pierre, `assets/pixels/`, one light and one dark file each, on GitHub's
   page colours: a transparent WebP keeps its alpha lossless and weighed 1.5 MB a file).
 - `src/components/intro/*` — the **home intro**: `intro.tsx` (a pinned 1000vh section, about 1.4
