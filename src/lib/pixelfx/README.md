@@ -19,4 +19,8 @@ smoke helpers; and the section dividers' grove (moss, grass, flowers, vines, bra
 fireflies). The React side lives in `src/components/fx/` and in the intro's
 `LaunchFx` (`src/components/intro/stations.tsx`).
 
+`looks.js` holds the effects' colours per theme, shared by the site and by `scripts/gen-github-pixels.mjs`,
+which renders the same grove (with `loop`, every rhythm rounded to whole cycles) and meadow as looping
+animated WebP for the GitHub profile README (github.com/Miche1-Pierre/Miche1-Pierre, `assets/pixels/`).
+
 The vendored files are left out of ESLint and SonarCloud (`eslint.config.mjs`, `.sonarcloud.properties`).

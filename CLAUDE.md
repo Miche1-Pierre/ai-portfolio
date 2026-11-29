@@ -61,7 +61,11 @@ datelines, the terminal card), both self-hosted via `next/font/google`.
   where the picture stops). The body has `overflow-x: clip` for the full-width dividers. The
   intro's rocket fire, pad smoke and trail are `src/lib/pixelfx/fx/launch.js`, drawn into a
   texture on a camera-facing plane (`LaunchFx` in `stations.tsx`); the pad stops smoking once
-  the rocket is up (a per-frame history, `padAt`), so the last puffs drift off.
+  the rocket is up (a per-frame history, `padAt`), so the last puffs drift off. Colours per theme
+  live in `src/lib/pixelfx/looks.js`. `scripts/gen-github-pixels.mjs <dir>` (needs ffmpeg) renders
+  the grove and the meadow as looping animated WebP for his GitHub profile README (repo
+  Miche1-Pierre/Miche1-Pierre, `assets/pixels/`, one light and one dark file each, on GitHub's
+  page colours: a transparent WebP keeps its alpha lossless and weighed 1.5 MB a file).
 - `src/components/intro/*` — the **home intro**: `intro.tsx` (a pinned 1000vh section, about 1.4
   screens of scroll per step so the words can be read: the hero text and badges over the 3D world,
   then the steps on the left or a card on phones, a "Skip the tour" link; reduced motion or no

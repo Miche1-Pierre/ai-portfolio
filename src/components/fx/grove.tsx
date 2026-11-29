@@ -4,29 +4,12 @@ import { useTheme } from "next-themes";
 import { painterFor, resolveOptions } from "@/lib/pixelfx/core/index.js";
 import * as waterfall from "@/lib/pixelfx/fx/water/waterfall.js";
 import { drawGrove } from "@/lib/pixelfx/fx/grove.js";
+import { GROVE_LOOK } from "@/lib/pixelfx/looks.js";
 import { PixelCanvas } from "@/components/fx/pixel-canvas";
 import { drawModule } from "@/components/fx/draw-module";
 import { cn } from "@/lib/utils";
 
-// recoloured for the site, per theme: the DA's greens and shape colours on paper, deeper in the night
-const LOOK = {
-  light: {
-    light: 0.6,
-    water: ["#16357f", "#b7ccfb", "#9dbcff", "#3f78f0", "#2f6bf6", "#5f8ff9", "#a9c6ff", "#e8f0ff"],
-    leaves: ["#2e5e3f", "#3f7a52", "#4f9a6a", "#6fbf8f", "#93d3aa", "#c2e8cf"],
-    wood: ["#5e4d3a", "#7d6750", "#9c8466", "#bfa67f"],
-    flowers: ["#f27aae", "#ffb81f", "#ef6a4c", "#5b8cff", "#b48cff"],
-    fly: ["#0b1f5c", "#163a9e", "#1e4fc4", "#2f6bf6", "#5b8cff", "#9db8ff"],
-  },
-  dark: {
-    light: 1,
-    water: ["#0a1630", "#123063", "#1b4fb0", "#2f6bf6", "#5b8cff", "#8fb0ff", "#cddcff", "#ffffff"],
-    leaves: ["#0f2a22", "#1b3f31", "#25563f", "#3f7a5c", "#5fa37b", "#8fcaa3"],
-    wood: ["#3b3226", "#55473a", "#6f5d4b", "#8d7860"],
-    flowers: ["#f99bc3", "#ffc94d", "#ef6a4c", "#a9c6ff", "#e2f78c"],
-    fly: ["#2a3a10", "#5a7a1a", "#9ad02a", "#ffc94d", "#ffe9a8", "#ffffff"],
-  },
-} as const;
+const LOOK = GROVE_LOOK;
 
 const SCALE = 2;
 /** art pixels above the line (flowers, fireflies, the water sliding to the edge) */
