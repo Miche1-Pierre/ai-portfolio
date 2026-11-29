@@ -4,7 +4,12 @@
 // Drawn with pixelfx's painter (MIT License, Copyright (c) 2026 Patch, see ../LICENSE).
 import { cycle, fit, mix, noise, rng, TAU, WHITE } from "../core/index.js";
 
-const wave = (t, f, ph) => Math.sin(t * f + ph);
+// With o.loop set (seconds), every rhythm is rounded to a whole number of cycles in that time, so the
+// grove repeats exactly: for animated pictures that loop without a seam (the GitHub profile). It is set
+// for the duration of one drawGrove() call.
+let LOOP = 0;
+const tempo = (f) => (LOOP ? (Math.max(1, Math.round((f * LOOP) / TAU)) * TAU) / LOOP : f);
+const wave = (t, f, ph) => Math.sin(t * tempo(f) + ph);
 
 // a blade of grass from (x, 0) up h pixels, its tip swaying by s
 function blade(p, x, h, s, G, tone) {
@@ -74,7 +79,10 @@ function flower(p, t, x, h, c, r, G) {
 
 // a firefly: wanders round its home, glows up, holds, fades, dark for a while
 function firefly(p, t, hx, hy, r, C) {
-  const f = r.range(0.7, 1.3), ph = r.range(0, TAU), per = r.range(3.5, 6.5), off = r.range(0, per);
+  const f = r.range(0.7, 1.3), ph = r.range(0, TAU), off0 = r.range(0, 1);
+  let per = r.range(3.5, 6.5);
+  if (LOOP) per = LOOP / Math.max(1, Math.round(LOOP / per));
+  const off = off0 * per;
   const x = hx + 12 * wave(t, 0.37 * f, ph) + 4 * wave(t, 0.9 * f, ph * 2.1);
   const y = hy + 6 * wave(t, 0.49 * f, ph * 1.3) + 2 * wave(t, 1.3 * f, ph * 0.7);
   const u = ((t + off) % per) / per;
@@ -88,9 +96,11 @@ function firefly(p, t, hx, hy, r, C) {
 /**
  * The grove along a line from (x0, 0) to (x1, 0) of the painter's space (y down, the line at y = 0).
  * o: { seed, leaves: greens dark to bright (6), wood: browns (4), flowers: bloom colours, fly: firefly
- *      ramp dark to bright (6), density: 1 by default }
+ *      ramp dark to bright (6), density: 1 by default, loop: seconds after which it repeats exactly
+ *      (optional) }
  */
 export function drawGrove(p, t, x0, x1, o) {
+  LOOP = o.loop ?? 0;
   const G = fit(o.leaves, 6), W = fit(o.wood, 4), C = fit(o.fly, 6), F = o.flowers.map((c) => fit([c], 1)[0]);
   const S = o.seed ?? 1, len = x1 - x0, n = Math.max(2, Math.round((len / 30) * (o.density ?? 1)));
   const homes = [];
@@ -121,7 +131,7 @@ export function drawGrove(p, t, x0, x1, o) {
     for (let f = 0; f < blooms; f++) flower(p, t, Math.round(cx + r.range(-6, 6)), r.int(4, 8), r.pick(F), rng(S, k, 51 + f), G);
   }
   // leaves let go of the vines and drift down, turning over as they fall
-  cycle(t, 9, Math.max(2, Math.round(n / 4)), S + 70, (g) => g.range(3, 4.5), (age, life, r) => {
+  cycle(t, LOOP || 9, Math.max(2, Math.round(n / 4)), S + 70, (g) => g.range(3, 4.5), (age, life, r) => {
     const k = age / life, x = r.pick(homes) + r.range(-6, 6) + 6 * wave(age, 1.8, r.range(0, TAU)) + age * r.range(-3, 3), y = 2 + age * r.range(9, 14);
     const flip = Math.floor(age * 4) % 2, c = k > 0.6 ? G[2] : G[4];
     const a = k > 0.75 ? 1 - (k - 0.75) * 4 : 1;
