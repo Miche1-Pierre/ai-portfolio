@@ -1,12 +1,13 @@
 // The animated pictures of the GitHub profile (github.com/Miche1-Pierre/Miche1-Pierre): the portfolio's
-// section dividers (a pixel grove with a waterfall off each end) and its footer meadow with fireflies, rendered
+// section dividers (a pixel grove, a waterfall on the project sections only) and its footer meadow with fireflies, rendered
 // with the same effects and colours as the site, as looping animated WebP (a light and a dark version, laid
 // on GitHub's own page colours: a transparent WebP keeps its alpha lossless, which made each file 1.5 MB). A README cannot run code, so the motion is baked: every rhythm is rounded to
 // whole cycles of the loop, so the pictures repeat without a seam.
 //
 //   node scripts/gen-github-pixels.mjs <out dir>
 //
-// Needs ffmpeg with libwebp on the PATH. Writes grove-<n>-<theme>.webp and meadow-<theme>.webp.
+// Needs ffmpeg with libwebp on the PATH. Writes grove-<n>-<theme>.webp (plants only), grove-fall-<n>-<theme>.webp
+// (with a waterfall off the right end, for the project sections) and meadow-<theme>.webp.
 import { spawn } from "node:child_process";
 import { mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -80,12 +81,16 @@ function encode(file, { w, h, fps, seconds, draw, fade, line, page }) {
 const ABOVE = 22; // art pixels above the line
 const FALL = 40;
 
-function grove(theme, seed) {
+/**
+ * A divider: the grove along a line, and with `fall` a waterfall pouring off its right end (his call: plants
+ * on every line, a waterfall only on the project sections).
+ */
+function grove(theme, seed, fall) {
   const L = GROVE_LOOK[theme];
-  const xs = [Math.round(W * 0.06), Math.round(W * 0.94)];
+  const xs = fall ? [Math.round(W * 0.94)] : [];
   return {
     w: W,
-    h: ABOVE + FALL + 22,
+    h: fall ? ABOVE + FALL + 22 : ABOVE + 40,
     fps: FPS,
     seconds: 8, // the waterfall repeats every 2 s, the grove is rounded to 8 s
     line: { y: ABOVE, c: LINE[theme], a: 1 },
@@ -106,7 +111,7 @@ function grove(theme, seed) {
       const p = painterFor(frame).place(0, ABOVE, false, 0);
       p.fade = 1;
       p.lightK = L.light;
-      drawGrove(p, t, xs[0] + 30, xs[1] - 30, { seed, leaves: L.leaves, wood: L.wood, flowers: L.flowers, fly: L.fly, loop: 8 });
+      drawGrove(p, t, Math.round(W * 0.05), fall ? xs[0] - 30 : Math.round(W * 0.95), { seed, leaves: L.leaves, wood: L.wood, flowers: L.flowers, fly: L.fly, loop: 8 });
     },
   };
 }
@@ -139,6 +144,8 @@ function meadow(theme) {
 
 mkdirSync(OUT, { recursive: true });
 for (const theme of ["light", "dark"]) {
-  for (const seed of [1, 2, 3]) await encode(join(OUT, `grove-${seed}-${theme}.webp`), grove(theme, seed));
+  // plants only, for most sections; with a waterfall on the right, one per project section
+  for (const seed of [1, 2, 3]) await encode(join(OUT, `grove-${seed}-${theme}.webp`), grove(theme, seed, false));
+  for (const seed of [1, 2, 3]) await encode(join(OUT, `grove-fall-${seed}-${theme}.webp`), grove(theme, seed + 3, true));
   await encode(join(OUT, `meadow-${theme}.webp`), meadow(theme));
 }
