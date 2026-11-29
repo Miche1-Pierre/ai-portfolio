@@ -1,4 +1,4 @@
-import { Waterfall } from "@/components/fx/waterfall";
+import { Grove } from "@/components/fx/grove";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,15 +17,18 @@ export function PlusMark({ className }: { className?: string }) {
 }
 
 /**
- * Section separator: a hairline across the container, with a plus mark at each end. `waterfall`
- * pours a small pixel waterfall over it, in the empty space right of the section title (desktop).
+ * Section separator: a hairline running out to the page's edges (fading there), a plus mark at each
+ * end of the content column, and a pixel grove growing along it with a waterfall off each end on wide
+ * screens (`waterfalls={false}` leaves them out). `seed` (the section's number) varies the grove.
+ * The line sits at the top of the box; give it room below (`mb-20 sm:mb-32`) for the vines and pools.
  */
-export function SectionRule({ className, waterfall = false }: { className?: string; waterfall?: boolean }) {
+export function SectionRule({ className, seed = 1, waterfalls = true }: { className?: string; seed?: number; waterfalls?: boolean }) {
   return (
-    <div aria-hidden="true" className={cn("relative h-px bg-rule", className)}>
+    <div aria-hidden="true" className={cn("relative h-px", className)}>
+      <span className="absolute left-[calc(50%-50vw)] top-0 h-px w-screen bg-[linear-gradient(to_right,transparent,var(--rule)_7%,var(--rule)_93%,transparent)]" />
       <PlusMark className="-left-[5px] -top-[5px]" />
       <PlusMark className="-right-[5px] -top-[5px]" />
-      {waterfall ? <Waterfall className="right-[7%] hidden lg:block" /> : null}
+      <Grove seed={seed} waterfalls={waterfalls} className="absolute left-[calc(50%-50vw)] w-screen" />
     </div>
   );
 }

@@ -24,7 +24,7 @@ export function Work() {
     <Section
       id="work"
       index="01"
-      waterfall
+      seed={1}
       eyebrow="Selected work"
       title="Products, agents and platforms - shipped, not just prototyped."
       description="Desktop tools I ship on the Microsoft Store, a memory layer for AI, a 13,000-user SaaS rebuilt under load, and AI systems in production for enterprise clients."

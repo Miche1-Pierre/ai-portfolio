@@ -578,7 +578,7 @@ function LaunchFx({ state }: { state: () => { power: number; billow: number; lif
     // the plane faces the camera; the pad's centre sits on art pixel (FX_OX, FX_OY)
     const quaternion = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(RIGHT, UP, DIR));
     const at = new THREE.Vector3(...PAD).addScaledVector(RIGHT, (FX_W / 2 - FX_OX) / PPU).addScaledVector(UP, (FX_OY - FX_H / 2) / PPU);
-    return { frame, img, ctx: canvas.getContext("2d"), texture, quaternion, at, trail: [] as number[], acc: 0 };
+    return { frame, img, ctx: canvas.getContext("2d"), texture, quaternion, at, trail: [] as number[], pad: [] as number[], acc: 0 };
   }, []);
   const mesh = useRef<THREE.Mesh>(null);
   useEffect(() => () => fx.texture.dispose(), [fx]);
@@ -589,20 +589,25 @@ function LaunchFx({ state }: { state: () => { power: number; billow: number; lif
     if (mesh.current) mesh.current.visible = on;
     if (!on) {
       fx.trail.length = 0;
+      fx.pad.length = 0;
       return;
     }
     fx.acc += dt;
     if (fx.acc < 1 / FPS) return;
     fx.acc = 0;
-    // the nozzle's height over the pad, one sample per painted frame: the trail is where it has been
+    // one sample per painted frame of the nozzle's height over the pad (the trail is where it has been)
+    // and of the smoke the pad makes: it stops once the rocket has cleared the tower's foot
     fx.trail.unshift(-(lift + 0.05) * UP.y * PPU);
-    if (fx.trail.length > FPS * 3) fx.trail.length = FPS * 3;
-    const nozzle = (age: number): [number, number] => [0, fx.trail[Math.min(fx.trail.length - 1, Math.round(age * FPS))]];
+    fx.pad.unshift(billow * (1 - smooth(between(lift, 1.5, 9))));
+    if (fx.trail.length > FPS * 4) fx.trail.length = fx.pad.length = FPS * 4;
+    const sample = (list: number[], age: number) => list[Math.min(list.length - 1, Math.round(age * FPS))];
+    const nozzle = (age: number): [number, number] => [0, sample(fx.trail, age)];
+    const padAt = (age: number) => sample(fx.pad, age);
     clearFrame(fx.frame);
     const painter = painterFor(fx.frame).place(FX_OX, FX_OY, false, 0);
     painter.fade = 1;
     painter.lightK = 1;
-    drawLaunch(painter, clock.getElapsedTime(), { power, billow, nozzle, smoke: SMOKE[theme], size: 1.35, seed: 3 });
+    drawLaunch(painter, clock.getElapsedTime(), { power, billow, padAt, nozzle, smoke: SMOKE[theme], size: 1.35, seed: 3 });
     composite(fx.frame, fx.img.data, null);
     fx.ctx?.putImageData(fx.img, 0, 0);
     fx.texture.needsUpdate = true;

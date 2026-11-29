@@ -13,7 +13,7 @@ export function Experience() {
   return (
     <section id="experience" className="scroll-mt-20 pb-20 pt-4 sm:pb-28">
       <div className="container-x">
-        <SectionRule className="mb-14 sm:mb-20" />
+        <SectionRule className="mb-20 sm:mb-32" seed={6} />
         <div className="grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.5fr)] lg:gap-16">
           <Reveal className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeader

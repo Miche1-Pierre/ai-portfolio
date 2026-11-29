@@ -10,11 +10,13 @@ Only what the portfolio uses is here:
   the stock character (`actor.js`), which these effects never use.
 - `fx/weather/fireflies.js` (+ `_lib.js`): the footer's meadow. Change: a `haze` option (default `true`, as
   upstream) so the night haze can be left out over the site's own background.
-- `fx/water/waterfall.js` (+ `_lib.js`): the waterfalls over two section rules. Unchanged.
+- `fx/water/waterfall.js` (+ `_lib.js`): the waterfalls at both ends of every section divider. Unchanged.
 - `fx/projectiles/_lib.js`: the smoke `cloud()`, `beat()` and `spark()` used by the launch. Unchanged.
 
-`fx/launch.js` is the portfolio's own effect (the intro rocket's flame, pad smoke and trail), built from
-pixelfx's rocket jet and smoke helpers. The React side lives in `src/components/fx/` and in the intro's
+`fx/launch.js` and `fx/grove.js` are the portfolio's own effects, drawn with pixelfx's painter: the intro
+rocket's flame, pad smoke (which stops once the rocket is up) and trail, built from pixelfx's rocket jet and
+smoke helpers; and the section dividers' grove (moss, grass, flowers, vines, branches, falling leaves,
+fireflies). The React side lives in `src/components/fx/` and in the intro's
 `LaunchFx` (`src/components/intro/stations.tsx`).
 
 The vendored files are left out of ESLint and SonarCloud (`eslint.config.mjs`, `.sonarcloud.properties`).

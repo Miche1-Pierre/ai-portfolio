@@ -35,7 +35,8 @@ datelines, the terminal card), both self-hosted via `next/font/google`.
   an arrow, his call: "les gens voient pas que c'est cliquable"), `work` + `project-card` (square
   pastel panel + a floating product window, identical for every project; the window takes the
   screenshot's own ratio, read at build by `src/lib/image-size.ts`, so a screen is never cropped), `about` (crop-marked statement card + portrait; every statement is stacked in one
-  grid cell so the card never changes height), `approach` (three-stage pipeline on blueprint paper),
+  grid cell so the card never changes height), `approach` (one track through the three phases, `approach-track.tsx`: it fills as you scroll and
+  each phase lights up and ticks its checklist; no cards, no grid paper, his verdict on the old boxes),
   `impact` (datasheet led by one big number per column, each column a link to its case study), `skills` (link chips to each official site
   + two rotating wheels of tech logos on the page's right edge, desktop only), `experience` (ruled
   log), `contact` (email, LinkedIn, GitHub; **no form**, his call), `footer` (paper, colour logo +
@@ -43,8 +44,10 @@ datelines, the terminal card), both self-hosted via `next/font/google`.
   "Elsewhere" column). Plus `command-menu` (⌘K) and `theme-toggle` (circular reveal via the View Transitions
   API, instant fallback). DA primitives: `shapes` (round and square shapes + the `Tone` maps:
   `toneShape/Fill/Tint/Ink`, `toneStrong` for pale tones), `logo` (the "PM" monogram made of
-  shapes), `pill` (square tag, round dot, optional index), `marks` (`PlusMark`, `SectionRule`
-  with an optional pixel `waterfall` pouring over it, used on Work and Impact, `CropMarks`), `cta` (square button styles for links). `project-hero` is the case-study hero.
+  shapes), `pill` (square tag, round dot, optional index), `marks` (`PlusMark`, `SectionRule`:
+  the divider at the top of every home section, a hairline out to the page's edges with a pixel
+  grove along it and a waterfall off each end on wide screens, `seed` = the section's number,
+  `waterfalls={false}` on Skills; `CropMarks`), `cta` (square button styles for links). `project-hero` is the case-study hero.
   `src/components/motion/reveal.tsx` — scroll-reveal helpers (no `filter: blur`).
   `hash-links.tsx` (mounted in the root layout) handles every in-page anchor: a far section is
   reached with a jump to one screen before it, then a smooth glide, instead of a smooth scroll
@@ -53,9 +56,12 @@ datelines, the terminal card), both self-hosted via `next/font/google`.
   is vendored in `src/lib/pixelfx/` (see its README: provenance, the two small changes, why it is
   left out of ESLint and Sonar), recoloured to the DA per theme. `src/components/fx/`:
   `pixel-canvas.tsx` (a crisp canvas, 30 fps only while on screen, one still frame under reduced
-  motion), `meadow.tsx` (footer fireflies), `waterfall.tsx` (over a `SectionRule`). The intro's
-  rocket fire, pad smoke and trail are `src/lib/pixelfx/fx/launch.js`, drawn into a texture on a
-  camera-facing plane (`LaunchFx` in `stations.tsx`).
+  motion), `meadow.tsx` (footer fireflies), `grove.tsx` (the section dividers: `fx/grove.js` +
+  two waterfalls). Every pixel canvas fades into the page with a CSS mask (his call: no hard edge
+  where the picture stops). The body has `overflow-x: clip` for the full-width dividers. The
+  intro's rocket fire, pad smoke and trail are `src/lib/pixelfx/fx/launch.js`, drawn into a
+  texture on a camera-facing plane (`LaunchFx` in `stations.tsx`); the pad stops smoking once
+  the rocket is up (a per-frame history, `padAt`), so the last puffs drift off.
 - `src/components/intro/*` — the **home intro**: `intro.tsx` (a pinned 1000vh section, about 1.4
   screens of scroll per step so the words can be read: the hero text and badges over the 3D world,
   then the steps on the left or a card on phones, a "Skip the tour" link; reduced motion or no
