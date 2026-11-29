@@ -5,6 +5,7 @@ import { resolveOptions } from "@/lib/pixelfx/core/index.js";
 import * as fireflies from "@/lib/pixelfx/fx/weather/fireflies.js";
 import { PixelCanvas } from "@/components/fx/pixel-canvas";
 import { drawModule } from "@/components/fx/draw-module";
+import { cn } from "@/lib/utils";
 
 // recoloured for the site: cobalt fireflies over green blades on paper, warm ones in the night footer
 const LOOK = {
@@ -30,7 +31,8 @@ export function Meadow({ className }: { className?: string }) {
   const theme = resolvedTheme === "dark" ? "dark" : "light";
   return (
     <PixelCanvas
-      className={className}
+      // the top dissolves into the footer instead of ending on a line
+      className={cn("[mask-image:linear-gradient(to_bottom,transparent,#000_45%)]", className)}
       scale={3}
       height={120}
       deps={[theme]}

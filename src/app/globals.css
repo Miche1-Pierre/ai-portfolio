@@ -313,6 +313,8 @@
   body {
     @apply bg-background text-foreground antialiased;
     letter-spacing: var(--tracking-normal);
+    /* the section dividers run out to the page's edges (100vw); clip, not hidden, so sticky still works */
+    overflow-x: clip;
   }
   ::selection {
     background: color-mix(in oklch, var(--brand) 28%, transparent);

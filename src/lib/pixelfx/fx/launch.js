@@ -39,6 +39,7 @@ function jet(p, F, x0, y0, J, wob, fr, s = 1) {
  *   power: 0..1, the engines (0 off, 1 full thrust),
  *   nozzle(age): [x, y] of the nozzle `age` seconds ago (the rocket climbs, so the trail is where it was),
  *   billow: 0..1, how much smoke has rolled out over the pad,
+ *   padAt(age): 0..1, how much smoke the pad was making `age` seconds ago (optional, billow otherwise),
  *   smoke: a dark-to-bright ramp (7), fire: the flame ramp (9), size: the jet's width (1 is pixelfx's), seed,
  * }
  */
@@ -53,7 +54,9 @@ export function drawLaunch(p, t, o) {
   // the pad: smoke rolls out along the ground both ways, swells, rises and thins
   if (o.billow > 0)
     beat(t, 3.2, 54, S + 1, (r) => r.range(2.2, 3.2), (age, life, r, i) => {
-      if (i / 54 > o.billow) return;
+      // how much smoke the pad was making when this puff was born: none once the rocket is up, so the
+      // last puffs drift off and thin away instead of rolling forever
+      if (i / 54 > (o.padAt ? o.padAt(age) : o.billow)) return;
       const k = age / life, side = r.sign(), out = 1 - Math.exp(-age * r.range(0.9, 1.4));
       const x = side * (r.range(2, 8) + out * r.range(22, 48)), y = -r.range(0, 4) - k * r.range(10, 30) - out * r.range(0, 8);
       const rad = r.range(3.5, 5) + out * r.range(8, 15);

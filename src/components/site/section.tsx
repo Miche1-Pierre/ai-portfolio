@@ -48,7 +48,7 @@ export function Section({
   align,
   children,
   className,
-  waterfall,
+  seed,
 }: {
   id: string;
   index?: string;
@@ -59,13 +59,13 @@ export function Section({
   align?: "left" | "center";
   children: React.ReactNode;
   className?: string;
-  /** a pixel waterfall pouring over the section's rule, right of the title */
-  waterfall?: boolean;
+  /** varies the pixel grove on the section's rule (the section's number) */
+  seed?: number;
 }) {
   return (
     <section id={id} className={cn("relative scroll-mt-20 pb-20 pt-4 sm:pb-28", className)}>
       <div className="container-x">
-        <SectionRule className="mb-14 sm:mb-20" waterfall={waterfall} />
+        <SectionRule className="mb-20 sm:mb-32" seed={seed} />
         <Reveal>
           <SectionHeader index={index} eyebrow={eyebrow} tone={tone} title={title} description={description} align={align} className="mb-12 sm:mb-16" />
         </Reveal>

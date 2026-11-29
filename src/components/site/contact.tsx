@@ -29,7 +29,7 @@ export function Contact() {
   return (
     <section id="contact" className="scroll-mt-20 pb-20 pt-4 sm:pb-28">
       <div className="container-x">
-        <SectionRule className="mb-14 sm:mb-20" />
+        <SectionRule className="mb-20 sm:mb-32" seed={7} />
         <Reveal>
           <SectionHeader
             index="07"

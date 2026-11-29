@@ -42,7 +42,7 @@ export function About() {
   return (
     <section id="about" className="scroll-mt-20 pb-20 pt-4 sm:pb-28">
       <div className="container-x">
-        <SectionRule className="mb-14 sm:mb-20" />
+        <SectionRule className="mb-20 sm:mb-32" seed={2} />
         <Reveal className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <div className="relative flex min-h-[26rem] flex-col bg-tint-blue p-6 sm:p-12 lg:min-h-[34rem]">
             <CropMarks />

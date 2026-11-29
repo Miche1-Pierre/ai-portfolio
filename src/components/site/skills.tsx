@@ -126,7 +126,7 @@ export function Skills() {
   return (
     <section id="skills" className="relative scroll-mt-20 overflow-x-clip pb-20 pt-4 sm:pb-28">
       <div className="container-x">
-        <SectionRule className="mb-14 sm:mb-20" />
+        <SectionRule className="mb-20 sm:mb-32" seed={5} waterfalls={false} />
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <Reveal>
             <SectionHeader
