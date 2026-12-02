@@ -16,14 +16,14 @@
 | Projects     | Portfolio, SpeedReporting, AdminMNS | headline **Taskforce, Brain OS, Plania**; old ones → archive|
 | Skills       | basic html/css/js…                  | + **Java 21/Spring, RAG, agents, MCP, security/compliance** |
 | LinkedIn URL | `/in/pierre-michel-6424a8240`       | **`/in/pierre-michel-work`** (fix)                          |
-| Availability | —                                   | **Available from October 2026**                             |
+| Availability | —                                   | **Available from July 2027**                                |
 
 ## 6.1 🌍 EARTH — WHO AM I
 
 **Headline:** Pierre Michel — Full-Stack Software Engineer · Applied AI
 **Location:** France · open to relocating to Montreal (QC), Canada
 **Languages:** French (native) · English (professional)
-**Availability:** from October 2026
+**Availability:** from July 2027
 
 **Profile (from CV, lightly tightened):**
 > Over the past three years — in startups and established companies, in a research

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 const title = `${site.name} - ${site.title}`;
 const description =
-  "Full-stack software engineer moving into applied AI. Architecture, LLM agents and product design - from scoping to production. Open to remote and relocation, available from October 2026.";
+  "Full-stack software engineer moving into applied AI. Architecture, LLM agents and product design - from scoping to production. Open to remote and relocation, available from July 2027.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
