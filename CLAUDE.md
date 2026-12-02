@@ -18,7 +18,7 @@ vectrfl.com. **All user-facing copy is in English.**
 Next.js 15 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS v4 · **shadcn/ui
 (`base-nova` style on `@base-ui/react` — use the `render` prop, not `asChild`)** · `motion` 13
 (`motion/react`) · `next-themes` (light by default) · `lucide-react` · `three` + React Three
-Fiber (the home intro and the `/journey` prototype) · `next-sitemap` · Vercel Analytics. Fonts: **Geist** (`--font-sans`
+Fiber (the home intro; the `/journey` prototype was deleted on 2026-12-02, recoverable from commit `e37a019`) · `next-sitemap` · Vercel Analytics. Fonts: **Geist** (`--font-sans`
 + headings, variable: titles 450, display 550), **Geist Mono** (`--font-mono`: labels, numbers,
 datelines, the terminal card), both self-hosted via `next/font/google`.
 
